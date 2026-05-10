@@ -798,6 +798,7 @@ function QrCard({ kind }) {
   const brand = isWechat ? "微信支付" : "支付宝";
   const en = isWechat ? "WeChat Pay" : "Alipay";
   const accent = isWechat ? "#06b758" : "#1677ff";
+  const imgSrc = isWechat ? "assets/qr-wechat.jpg" : "assets/qr-alipay.jpg";
   return (
     <div style={{
       border:"1px solid var(--rule)", borderRadius:18, padding:14,
@@ -811,7 +812,7 @@ function QrCard({ kind }) {
         </span>
       </div>
       <div style={{ position:"relative", padding:10, background:"#fff", borderRadius:10, border:"1px solid var(--rule)" }}>
-        <QrCode kind={kind} />
+        <img src={imgSrc} alt={brand + " 收款码"} style={{ display:"block", width:"100%", borderRadius:6 }} />
         <div style={{
           position:"absolute", top:6, left:6,
           width:8, height:8, borderTop:`2px solid ${accent}`, borderLeft:`2px solid ${accent}`,
