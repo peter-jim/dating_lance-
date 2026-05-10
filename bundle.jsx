@@ -983,7 +983,7 @@ function TimeScreen({ ctx, setCtx, goto }) {
 
   return (
     <div className="page" style={{ paddingBottom: 120 }}>
-      <ScreenHeader step={1} total={4} title="选个时段" kicker="Pick a date & time" onBack={() => goto("hero")} />
+      <ScreenHeader step={1} total={3} title="选个时段" kicker="Pick a date & time" onBack={() => goto("hero")} />
 
       <div style={{ padding:"16px 22px 0" }}>
         <div className="mono" style={{ fontSize:11, color:"var(--ink-mute)", letterSpacing:".18em", textTransform:"uppercase", marginBottom:10 }}>
@@ -1195,22 +1195,104 @@ function QrCode({ kind }) {
   );
 }
 
+function WechatModal({ visible, onClose }) {
+  if (!visible) return null;
+  return (
+    <div style={{
+      position:"fixed", inset:0, zIndex:999,
+      background:"rgba(0,0,0,.55)",
+      display:"flex", alignItems:"center", justifyContent:"center",
+      padding:20,
+      animation: "pageIn 300ms ease both",
+    }} onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} style={{
+        background:"var(--paper)",
+        borderRadius:24,
+        padding:"36px 28px 28px",
+        maxWidth:380,
+        width:"100%",
+        boxShadow:"0 24px 64px -16px rgba(0,0,0,.4)",
+        textAlign:"center",
+        position:"relative",
+      }}>
+        <button onClick={onClose} style={{
+          position:"absolute", top:14, right:14,
+          width:32, height:32, borderRadius:99,
+          border:"1px solid var(--rule)", background:"transparent",
+          color:"var(--ink-mute)", cursor:"pointer",
+          font:"400 18px/1 sans-serif",
+          display:"flex", alignItems:"center", justifyContent:"center",
+        }}>×</button>
+        <div style={{
+          width:64, height:64, borderRadius:99,
+          background:"var(--accent)", color:"#fff",
+          display:"flex", alignItems:"center", justifyContent:"center",
+          margin:"0 auto 18px",
+          fontSize:28, fontFamily:"Instrument Serif, serif", fontStyle:"italic",
+        }}>✓</div>
+        <div className="cn-serif" style={{ fontSize:22, fontWeight:700, marginBottom:6, color:"var(--ink)" }}>
+          支付成功
+        </div>
+        <p className="cn-serif" style={{ margin:"0 0 20px", fontSize:15, color:"var(--ink-soft)", lineHeight:1.6 }}>
+          请添加 Lance 的微信，备注「约饭」
+        </p>
+        <div style={{
+          background:"var(--cream)",
+          border:"1px solid var(--rule)",
+          borderRadius:16,
+          padding:"18px 20px",
+          marginBottom:20,
+        }}>
+          <div className="mono" style={{ fontSize:10, letterSpacing:".2em", textTransform:"uppercase", color:"var(--ink-mute)", marginBottom:8 }}>
+            WeChat ID · 微信号
+          </div>
+          <div style={{
+            fontSize:28, fontWeight:700,
+            fontFamily:"JetBrains Mono, monospace",
+            color:"var(--accent)",
+            letterSpacing:".04em",
+            userSelect:"all",
+            cursor:"text",
+          }}>
+            lancese999
+          </div>
+          <p className="cn-serif" style={{ margin:"10px 0 0", fontSize:12, color:"var(--ink-mute)", lineHeight:1.5 }}>
+            长按复制 · Lance 会在 24h 内通过好友请求
+          </p>
+        </div>
+        <button className="btn" data-variant="accent" onClick={onClose} style={{ width:"100%", padding:"16px", fontSize:15 }}>
+          我已添加，继续 →
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function PayScreen({ ctx, setCtx, goto }) {
   const [loading, setLoading] = useState(false);
+  const [showWechat, setShowWechat] = useState(false);
   const date = ctx.date;
   const slot = ctx.slot;
 
   const onPaid = () => {
     setLoading(true);
     setTimeout(() => {
-      setCtx({ ...ctx, paid: true, paidAt: new Date(), orderNo: makeOrderNo() });
-      goto("contact");
+      const orderNo = makeOrderNo();
+      setCtx({ ...ctx, paid: true, paidAt: new Date(), orderNo });
+      setLoading(false);
+      setShowWechat(true);
     }, 700);
+  };
+
+  const onWechatClose = () => {
+    setShowWechat(false);
+    goto("done");
   };
 
   return (
     <div className="page" style={{ paddingBottom: 120 }}>
-      <ScreenHeader step={2} total={4} title="结账" kicker="Payment" onBack={() => goto("time")} />
+      <WechatModal visible={showWechat} onClose={onWechatClose} />
+      <ScreenHeader step={2} total={3} title="结账" kicker="Payment" onBack={() => goto("time")} />
 
       {/* Order summary card */}
       <div style={{ padding: "18px 22px 0" }}>
@@ -1280,6 +1362,7 @@ function QrCard({ kind }) {
   const brand = isWechat ? "微信支付" : "支付宝";
   const en = isWechat ? "WeChat Pay" : "Alipay";
   const accent = isWechat ? "#06b758" : "#1677ff";
+  const imgSrc = isWechat ? "assets/qr-wechat.jpg" : "assets/qr-alipay.jpg";
   return (
     <div style={{
       border:"1px solid var(--rule)", borderRadius:18, padding:14,
@@ -1293,7 +1376,7 @@ function QrCard({ kind }) {
         </span>
       </div>
       <div style={{ position:"relative", padding:10, background:"#fff", borderRadius:10, border:"1px solid var(--rule)" }}>
-        <QrCode kind={kind} />
+        <img src={imgSrc} alt={brand + " 收款码"} style={{ display:"block", width:"100%", borderRadius:6 }} />
         <div style={{
           position:"absolute", top:6, left:6,
           width:8, height:8, borderTop:`2px solid ${accent}`, borderLeft:`2px solid ${accent}`,
@@ -1333,84 +1416,7 @@ function makeOrderNo() {
   return `LD${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}-${Math.floor(Math.random()*9000+1000)}`;
 }
 
-// ============ Contact ============
-
-function ContactScreen({ ctx, setCtx, goto }) {
-  const [wechat, setWechat] = useState(ctx.wechat || "");
-  const [name, setName] = useState(ctx.name || "");
-  const [phone, setPhone] = useState(ctx.phone || "");
-  const [topics, setTopics] = useState(ctx.topics || []);
-  const [note, setNote] = useState(ctx.note || "");
-  const [loading, setLoading] = useState(false);
-
-  const ready = wechat.trim().length >= 2 && name.trim().length >= 1;
-
-  const toggle = (t) => setTopics(ts => ts.includes(t) ? ts.filter(x => x!==t) : [...ts, t]);
-
-  const submit = () => {
-    if (!ready) return;
-    setLoading(true);
-    setTimeout(() => {
-      setCtx({ ...ctx, wechat, name, phone, topics, note });
-      goto("done");
-    }, 700);
-  };
-
-  return (
-    <div className="page" style={{ paddingBottom: 120 }}>
-      <ScreenHeader step={3} total={4} title="留个联系方式" kicker="So Lance can reach you" onBack={() => goto("pay")} />
-
-      <div style={{ padding:"22px 22px 0", display:"flex", flexDirection:"column", gap:22 }}>
-        <div className="field">
-          <label htmlFor="wechat">微信号 / WeChat ID *</label>
-          <input id="wechat" value={wechat} onChange={e=>setWechat(e.target.value)} placeholder="例如 lance_wx" autoComplete="off" />
-        </div>
-        <div className="field">
-          <label htmlFor="name">怎么称呼你 / Name *</label>
-          <input id="name" value={name} onChange={e=>setName(e.target.value)} placeholder="昵称就行" autoComplete="off" />
-        </div>
-        <div className="field">
-          <label htmlFor="phone">手机号 / Phone（可选）</label>
-          <input id="phone" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="只用于当晚紧急联系" autoComplete="off" />
-        </div>
-
-        <div className="field">
-          <label>这次想聊点什么</label>
-          <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:6 }}>
-            {LANCE_TAGS.slice(0,9).map((t,i) => {
-              const on = topics.includes(t);
-              return (
-                <button key={i} type="button" onClick={() => toggle(t)} className="tag" style={{
-                  borderColor: on ? "var(--accent)" : "var(--rule)",
-                  background: on ? "var(--accent)" : "transparent",
-                  color: on ? "#fff" : "var(--ink-soft)",
-                  cursor:"pointer",
-                }}>
-                  {on ? "✓ " : ""}{t}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="field">
-          <label htmlFor="note">想多说一点（可选）</label>
-          <textarea id="note" value={note} onChange={e=>setNote(e.target.value)} placeholder="最近卡在什么问题上，或者想吃哪种菜系" />
-        </div>
-
-        <div className="cn-serif" style={{ fontSize:13, color:"var(--ink-mute)", lineHeight:1.6, padding:"4px 0" }}>
-          这些信息只发给 Lance 本人，用于约饭联络，不会进任何群或列表。
-        </div>
-      </div>
-
-      <BottomBar disabled={!ready} loading={loading} ctaLabel="提交预约" onClick={submit}>
-        <div className="cn-serif" style={{ fontSize:13, color:"var(--ink-mute)", lineHeight:1.5 }}>
-          {ready ? "都填好了 →" : "至少填微信 + 称呼"}
-        </div>
-      </BottomBar>
-    </div>
-  );
-}
+// ============ Contact screen removed — WeChat popup handles it ============
 
 // ============ Confirmation ============
 
@@ -1423,7 +1429,7 @@ function DoneScreen({ ctx, reset, goto }) {
     <div className="page" style={{ paddingBottom: 80 }}>
       <header style={{ padding:"18px 22px 0", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
         <span className="mono" style={{ fontSize:11, letterSpacing:".18em", textTransform:"uppercase", color:"var(--ink-mute)" }}>
-          Step 4 / 4
+          Step 3 / 3
         </span>
         <span className="mono" style={{ fontSize:11, letterSpacing:".18em", textTransform:"uppercase", color:"var(--accent)" }}>
           ● Confirmed
@@ -1439,7 +1445,7 @@ function DoneScreen({ ctx, reset, goto }) {
         </div>
         <p className="cn-serif" style={{ marginTop:18, fontSize:18, lineHeight:1.5, color:"var(--ink-soft)", textWrap:"pretty" }}>
           Lance 已经收到你的预约。
-          会在 24 小时内通过微信 <strong style={{ color:"var(--ink)" }}>@{ctx.wechat || "lance"}</strong> 主动联系你，确认餐厅地址 + 当晚菜系。
+          请添加微信 <strong style={{ color:"var(--accent)" }}>lancese999</strong> 并备注「约饭」，Lance 会在 24 小时内通过好友请求，确认餐厅地址 + 当晚菜系。
         </p>
       </div>
 
@@ -1449,15 +1455,12 @@ function DoneScreen({ ctx, reset, goto }) {
           background:"var(--cream)",
         }}>
           <Row label="订单号" value={orderNo || "—"} />
-          <Row label="姓名" value={ctx.name || "—"} />
+          <Row label="微信" value="lancese999" />
           <Row label="日期" value={date ? `${fmtFull(date)} · 周${WEEK_CN[date.getDay()]}` : "—"} />
           <Row label="时段" value={slot ? `${slot.label} ${slot.time}` : "—"} />
           <Row label="地点" value="成都市区 · 微信告知" />
           <Row label="时长" value="约 90 分钟" />
           <Row label="已支付" value={`¥${PRICE}`} />
-          {ctx.topics?.length > 0 && (
-            <Row label="想聊" value={ctx.topics.join(" · ")} />
-          )}
         </div>
       </div>
 
@@ -1502,7 +1505,7 @@ function FloatingCTA({ visible, onClick }) {
 
 // Expose to other scripts
 Object.assign(window, {
-  Hero, TimeScreen, PayScreen, ContactScreen, DoneScreen,
+  Hero, TimeScreen, PayScreen, DoneScreen,
   FloatingCTA,
   PRICE,
 });
@@ -1545,7 +1548,6 @@ function App() {
       {screen === "hero"    && <Hero goto={goto} layout={t.heroLayout || "portrait"} />}
       {screen === "time"    && <TimeScreen ctx={ctx} setCtx={setCtx} goto={goto} />}
       {screen === "pay"     && <PayScreen  ctx={ctx} setCtx={setCtx} goto={goto} />}
-      {screen === "contact" && <ContactScreen ctx={ctx} setCtx={setCtx} goto={goto} />}
       {screen === "done"    && <DoneScreen ctx={ctx} reset={reset} goto={goto} />}
 
       <FloatingCTA visible={!!t.showFloatingCTA && screen === "hero"} onClick={() => setScreen("time")} />
@@ -1582,8 +1584,7 @@ function App() {
             <TweakButton onClick={() => setScreen("hero")}    label="1 · Hero" />
             <TweakButton onClick={() => setScreen("time")}    label="2 · 选时段" />
             <TweakButton onClick={() => setScreen("pay")}     label="3 · 付款" />
-            <TweakButton onClick={() => setScreen("contact")} label="4 · 联系方式" />
-            <TweakButton onClick={() => setScreen("done")}    label="5 · 完成" />
+            <TweakButton onClick={() => setScreen("done")}    label="4 · 完成" />
           </TweakSection>
         </TweaksPanel>
       )}
