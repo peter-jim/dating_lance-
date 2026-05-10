@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Dinner with Lance · 与 LANCE 同桌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Serif+SC:wght@400;500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  // Tweak defaults (host rewrites this block on persist)
+  window.__TWEAKS__ = /*EDITMODE-BEGIN*/{
+    "palette": "terracotta",
+    "heroLayout": "text",
+    "displayFont": "dm",
+    "showFloatingCTA": true
+  }/*EDITMODE-END*/;
+</script>
+
+<style>
+  :root {
+    --paper: #f3ece0;
+    --paper-2: #ebe2d2;
+    --ink: #1a1614;
+    --ink-soft: #4b4239;
+    --ink-mute: #8a7e70;
+    --rule: #1a161422;
+    --accent: #c14a2b;       /* terracotta */
+    --accent-soft: #e8b9a8;
+    --accent-deep: #8a2f18;
+    --olive: #6b6a3a;
+    --cream: #fcf7ed;
+    --shadow: 0 1px 0 #00000008, 0 12px 32px -12px #2a1d1230;
+  }
+  /* palettes */
+  body[data-palette="terracotta"] {
+    --paper:#f3ece0; --paper-2:#ebe2d2; --ink:#1a1614; --ink-soft:#4b4239; --ink-mute:#8a7e70;
+    --accent:#c14a2b; --accent-soft:#e8b9a8; --accent-deep:#8a2f18;
+  }
+  body[data-palette="wine"] {
+    --paper:#f1ebe4; --paper-2:#e7ddd2; --ink:#191210; --ink-soft:#4b3a36; --ink-mute:#8d7670;
+    --accent:#7d1f2a; --accent-soft:#dfb9bd; --accent-deep:#54121a;
+  }
+  body[data-palette="olive"] {
+    --paper:#f1eee2; --paper-2:#e6e0cc; --ink:#1a1a14; --ink-soft:#4a4a37; --ink-mute:#86836a;
+    --accent:#5d6a2c; --accent-soft:#cfd2a3; --accent-deep:#3c4519;
+  }
+  body[data-palette="ink"] {
+    --paper:#15110d; --paper-2:#1f1914; --ink:#f5ecdb; --ink-soft:#cdbfa3; --ink-mute:#8c8170;
+    --accent:#d68b3b; --accent-soft:#3a2b1a; --accent-deep:#a05f1d;
+    --rule: #f5ecdb22;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; }
+  html { background: var(--paper); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "DM Sans", "Noto Sans SC", system-ui, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-feature-settings: "ss01", "ss02";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  body[data-display="dm"]   .display { font-family: "DM Sans", "Noto Serif SC", sans-serif; font-weight: 600; letter-spacing:-0.02em; }
+  body[data-display="instrument"] .display,
+  body:not([data-display]) .display { font-family: "Instrument Serif", "Noto Serif SC", "Times New Roman", serif; font-weight: 400; letter-spacing:-0.005em; }
+
+  .display { font-family: "Instrument Serif", "Noto Serif SC", "Times New Roman", serif; }
+  .mono   { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+  .cn-serif { font-family: "Noto Serif SC", "Instrument Serif", serif; }
+
+  .app-root {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Page transition */
+  .page {
+    animation: pageIn 420ms cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items:center; justify-content:center; gap:.5em;
+    font: 500 15px/1 "DM Sans", "Noto Sans SC", sans-serif;
+    letter-spacing: .01em;
+    padding: 14px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--ink);
+    background: var(--ink); color: var(--paper);
+    cursor: pointer; user-select: none;
+    transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn[data-variant="ghost"] { background: transparent; color: var(--ink); border-color: var(--rule); }
+  .btn[data-variant="accent"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn[data-variant="link"]   { background: transparent; border-color: transparent; padding: 6px 2px; color: var(--ink); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+  .btn .arrow { transition: transform .2s ease; }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  /* Form */
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field label { font: 500 12px/1 "DM Sans","Noto Sans SC",sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-mute); }
+  .field input, .field textarea {
+    font: 400 16px/1.4 "DM Sans","Noto Sans SC",sans-serif;
+    background: transparent; color: var(--ink);
+    border: none; border-bottom: 1px solid var(--rule);
+    padding: 10px 0;
+    outline: none;
+    transition: border-color .2s ease;
+  }
+  .field input:focus, .field textarea:focus { border-bottom-color: var(--accent); }
+  .field textarea { min-height: 90px; resize: vertical; font-family: "DM Sans","Noto Sans SC",sans-serif; }
+
+  /* Hide scrollbars on horizontal rails */
+  .rail { display:flex; gap:10px; overflow-x:auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  .rail::-webkit-scrollbar { display:none; }
+  .rail { scrollbar-width: none; }
+  .rail > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+  /* Magazine rule */
+  hr.rule { border:0; border-top:1px solid var(--rule); margin: 0; }
+
+  /* Star noise */
+  .noise::before {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image: radial-gradient(rgba(0,0,0,0.05) 1px, transparent 1px);
+    background-size: 3px 3px; mix-blend-mode: multiply; opacity:.35;
+  }
+
+  /* Image slot baseline */
+  image-slot { display:block; }
+  image-slot::part(empty) {
+    background: linear-gradient(135deg, var(--accent-soft), var(--paper-2));
+    color: var(--ink-soft);
+  }
+
+  /* Stickers / labels */
+  .sticker {
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 6px 10px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font: 500 11px/1 "DM Sans","Noto Sans SC",sans-serif;
+    letter-spacing:.16em; text-transform: uppercase;
+  }
+  .sticker.solid { background: var(--ink); color: var(--paper); }
+  .sticker.accent { background: var(--accent); color:#fff; border-color: var(--accent); }
+
+  .tag {
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 8px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font: 500 13px/1 "DM Sans","Noto Sans SC",sans-serif;
+    color: var(--ink-soft);
+    background: transparent;
+    cursor: default;
+    transition: transform .2s ease, color .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .tag:hover { transform: translateY(-2px); color: var(--ink); border-color: var(--ink); }
+
+  /* Bottom safe area */
+  @supports (padding: env(safe-area-inset-bottom)) {
+    .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  }
+</style>
+
+<!-- ext-resource-dependency for fonts -->
+<link rel="ext-resource-dependency" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Serif+SC:wght@400;500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="image-slot.js"></script>
+
+<template id="__bundler_thumbnail">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#f3ece0"/>
+    <circle cx="50" cy="42" r="14" fill="none" stroke="#1a1614" stroke-width="2"/>
+    <path d="M30 70 Q50 56 70 70" fill="none" stroke="#c14a2b" stroke-width="2"/>
+    <text x="50" y="88" text-anchor="middle" font-family="serif" font-size="9" fill="#1a1614" font-style="italic">Dinner w/ Lance</text>
+  </svg>
+</template>
+</head>
+<body data-palette="terracotta" data-display="instrument">
+  <div id="root" class="app-root"></div>
+
+  <script type="text/babel" data-presets="react" src="bundle.jsx"></script>
+</body>
+</html>
