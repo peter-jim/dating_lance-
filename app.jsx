@@ -35,7 +35,6 @@ function App() {
       {screen === "hero"    && <Hero goto={goto} layout={t.heroLayout || "portrait"} />}
       {screen === "time"    && <TimeScreen ctx={ctx} setCtx={setCtx} goto={goto} />}
       {screen === "pay"     && <PayScreen  ctx={ctx} setCtx={setCtx} goto={goto} />}
-      {screen === "contact" && <ContactScreen ctx={ctx} setCtx={setCtx} goto={goto} />}
       {screen === "done"    && <DoneScreen ctx={ctx} reset={reset} goto={goto} />}
 
       <FloatingCTA visible={!!t.showFloatingCTA && screen === "hero"} onClick={() => setScreen("time")} />
@@ -72,8 +71,7 @@ function App() {
             <TweakButton onClick={() => setScreen("hero")}    label="1 · Hero" />
             <TweakButton onClick={() => setScreen("time")}    label="2 · 选时段" />
             <TweakButton onClick={() => setScreen("pay")}     label="3 · 付款" />
-            <TweakButton onClick={() => setScreen("contact")} label="4 · 联系方式" />
-            <TweakButton onClick={() => setScreen("done")}    label="5 · 完成" />
+            <TweakButton onClick={() => setScreen("done")}    label="4 · 完成" />
           </TweakSection>
         </TweaksPanel>
       )}
